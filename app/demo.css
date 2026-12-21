@@ -1,0 +1,23 @@
+.dm-wrap{margin:12px 0;color:var(--ink);background:var(--ivory);border:1px solid var(--line);border-radius:20px;padding:16px;min-width:0}
+.dm-wrap small,.dm-wrap b{display:block;font-size:12px}
+.dm-wrap small{color:var(--muted)}
+.dm-entry,.dm-head,.dm-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.dm-entry,.dm-head{justify-content:space-between}
+.dm-tabs{margin:12px 0}
+.dm button,.dm-entry button{border-radius:14px;padding:8px 12px;font-size:13px;background:var(--sand)}
+.dm-entry button,.dm-tabs button[aria-pressed=true]{background:var(--action-bg);color:var(--action-fg)}
+.dm-grid{display:grid;grid-template-columns:minmax(210px,30%) minmax(0,1fr);gap:14px}
+.dm-grid nav{display:flex;flex-direction:column;gap:5px;align-items:stretch;position:static;width:auto;background:none;overflow:auto;max-height:660px}
+.dm-grid nav button{text-align:left;padding:12px;white-space:normal}
+.dm-grid nav button[aria-pressed=true]{background:var(--parchment);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.dm-chat{min-width:0}
+.dm-chat select{display:none}
+.dm-stream{display:flex;flex-direction:column;gap:10px;overflow:auto;max-height:min(68vh,595px);padding:16px;background:var(--parchment);border-radius:18px;font-size:14px;line-height:1.5}
+.dm-bubble{align-self:flex-start;background:var(--ivory);border:1px solid var(--line);border-radius:12px 12px 12px 3px;padding:10px 14px;max-width:85%}
+.dm-bubble b{color:var(--clay)}
+.dm-bubble small{text-align:right;font-size:11px}
+.dm-out{align-self:flex-end;border-radius:12px 12px 3px 12px;background:var(--leaf-wash);border-color:var(--leaf-border)}
+.dm-out b{color:var(--leaf)}
+.dm-note,.dm-day{align-self:center;border-radius:12px;padding:6px 12px;font-size:12px;text-align:center;color:var(--bark);background:var(--ivory);max-width:94%}
+.dm-note b{color:var(--clay)}
+@media(max-width:850px){.dm-grid{display:block}.dm-grid nav{display:none}.dm-chat select{display:block;width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--ivory);color:var(--ink)}.dm-head{margin:10px 0}.dm-head .dm-tabs{margin:0}.dm-stream{padding:10px}.dm-wrap{padding:10px}.dm-tabs{gap:4px}.dm-tabs button{padding:8px}}

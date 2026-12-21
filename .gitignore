@@ -1,0 +1,29 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# Testing & builds
+/.next/
+/out/
+/build
+/outputs
+
+# Environment files & secrets
+.env
+.env.*
+!.env.example
+
+# Misc
+.DS_Store
+*.pem
+*.log
+npm-debug.log*
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# Local agent / design tooling artifacts
+AGENTS.md
+CLAUDE.md
+.impeccable/

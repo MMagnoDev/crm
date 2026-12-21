@@ -1,0 +1,10 @@
+.advisory{min-width:0}
+.adv-scroll{max-width:100%;overflow:auto}
+.adv-scroll table{width:100%;border-collapse:collapse;font-size:14px}
+.adv-scroll th,.adv-scroll td{border-bottom:1px solid var(--line);text-align:center;padding:3px}
+.adv-scroll th:first-child{text-align:left;overflow-wrap:anywhere;width:39%}
+.adv-scroll thead th{font-size:13px;color:var(--muted);padding-bottom:9px}
+.adv-scroll button{border-radius:10px;min-height:42px;width:100%;color:var(--ink);font-weight:600;padding:5px}
+.adv-scroll button:hover,.adv-scroll button[aria-pressed=true]{background:var(--parchment);box-shadow:inset 0 0 0 1px var(--clay)}
+.adv-scroll button small{display:block;font-weight:400;font-size:12px}
+@media(max-width:600px){.adv-scroll table,.adv-scroll thead th{font-size:12px}.adv-scroll button{padding:3px 1px}.adv-scroll th:first-child{width:34%}}

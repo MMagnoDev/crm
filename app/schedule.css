@@ -1,0 +1,11 @@
+.sc .sc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px;margin:12px 0}
+.sc .sc-cell,.sc .sc-line{display:flex;gap:8px;background:var(--sand);border-radius:14px;padding:12px;overflow-wrap:anywhere}
+.sc .sc-cell{flex-direction:column}
+.sc .sc-line{align-items:center;justify-content:space-between;width:100%;flex-wrap:wrap;margin:5px 0}
+.sc .sc-line:has(:checked){box-shadow:inset 0 0 0 2px var(--clay);background:var(--toucan-wash)}
+.sc .sc-line input{width:auto;accent-color:var(--clay)}
+.sc .sc-line span{flex:1}
+.sc details{margin:12px 0}
+.sc form{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.sc p{overflow-wrap:anywhere}
+.sc button:disabled{opacity:.55;cursor:default}

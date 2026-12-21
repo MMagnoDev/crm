@@ -1,0 +1,102 @@
+.cc-login-shell {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: var(--sand);
+  position: relative;
+}
+
+.cc-login-theme {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+}
+
+.cc-login-card {
+  width: min(400px, 100%);
+  background: var(--ivory);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  padding: 28px 26px;
+  box-shadow: var(--shadow-sm);
+}
+
+.cc-login-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.cc-login-brand strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.cc-login-brand small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cc-login-card h1 {
+  font-size: 1.25rem;
+  font-weight: 620;
+  letter-spacing: -0.025em;
+  margin: 0 0 4px;
+  color: var(--ink);
+}
+
+.cc-login-sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 20px;
+}
+
+.cc-login-tabs-wrap {
+  margin-bottom: 18px;
+}
+
+.cc-login-form {
+  display: grid;
+  gap: 14px;
+}
+
+.cc-login-btn {
+  width: 100%;
+  justify-self: stretch;
+  padding: 10px 14px;
+  margin-top: 4px;
+}
+
+.cc-login-alert {
+  background: var(--macaw-wash);
+  color: var(--macaw);
+  border: 1px solid var(--macaw-border);
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+}
+
+.cc-login-ok {
+  background: var(--leaf-wash);
+  color: var(--leaf);
+  border: 1px solid var(--leaf-border);
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+}
+
+.cc-login-foot {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--stone);
+  text-align: center;
+}

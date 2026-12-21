@@ -1,0 +1,8 @@
+.rv .rv-step{border:1px solid var(--line);padding:14px;border-radius:14px;display:grid;gap:10px;min-width:0}
+.rv .rv-step p{margin:0}
+.rv input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:var(--clay)}
+.rv select,.rv input{max-width:100%}
+.rv form,.rv details>article{margin:16px 0}
+.rv .rv-row{padding:12px 4px;border-top:1px solid var(--line)}
+.rv .rv-row b{display:inline-block;width:36px;color:var(--clay)}
+.rv summary,.rv .preserve{overflow-wrap:anywhere}
