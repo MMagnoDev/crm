@@ -1,45 +1,72 @@
-# ComuniClean CRM (Next.js + Supabase — Hardened)
+# ComuniClean CRM (Next.js + Supabase — Arquitetura Modular & Hardened)
 
-Versão totalmente migrada de Cloudflare D1/R2 + ChatGPT Auth para **Next.js (App Router) + Supabase (PostgreSQL + Auth + Storage)** com foco em defesa em profundidade.
+Aplicação comercial da **Clean Design** e **Minimum Design**, construída com **Next.js 16 (App Router) + Supabase (PostgreSQL + Auth + Storage)**, arquitetura modular em `src/` e camada isolada pronta para a **WhatsApp Business Cloud API (Meta v23.0)**.
 
-> A pasta original `ComuniClean_Codigo_Completo/` foi preservada intacta como backup.
+## Estrutura de Pastas
 
-## Como rodar localmente
+```text
+src/
+├── app/                         # Rotas App Router (somente routing, layout e API handlers)
+│   ├── api/
+│   │   ├── capture/route.ts     # Captação pública protegida (zod, honeypot, rate limit)
+│   │   ├── crm/route.ts         # API autenticada do CRM + Storage privado de PDFs
+│   │   └── webhooks/
+│   │       └── whatsapp/route.ts# Webhook Meta Cloud API (GET challenge + POST HMAC-SHA256)
+│   ├── auth/callback/route.ts   # Callback seguro do Supabase Auth
+│   ├── captacao/                # Página pública do formulário de leads
+│   ├── login/                   # Tela de login (senha + link por e-mail)
+│   ├── globals.css              # Design system Quiet Precision (Light padrão + Dark)
+│   ├── layout.tsx               # Root layout + ThemeProvider (light default)
+│   └── page.tsx                 # Entrypoint que renderiza <CRM />
+├── components/                  # Primitivos de UI compartilhados
+│   ├── sliding-tabs.tsx         # Tabs deslizantes com clip-path (Emil Kowalski)
+│   ├── theme-provider.tsx       # Wrapper next-themes
+│   ├── theme-toggle.tsx         # Alternador Light / Dark
+│   └── ui/                      # Biblioteca de componentes UI (shadcn)
+├── features/                    # Módulos verticais de interface
+│   ├── crm/                     # Shell do CRM, funis, financeiro, agenda, regras, reviews
+│   ├── inbox/                   # Caixa de entrada, conversas e simulações
+│   └── implementation/          # Plano de implementação e tarefas
+├── domain/                      # Regras de negócio puras (zero dependência de DB/HTTP)
+├── repositories/                # Persistência Supabase PostgreSQL + RPCs atômicas (CAS)
+├── integrations/                # Adaptadores externos isolados
+│   └── whatsapp/
+│       ├── types.ts             # Contratos tipados Meta Cloud API v23.0
+│       ├── security.ts          # Verificação timing-safe de challenge + HMAC-SHA256
+│       ├── client.ts            # verifyWhatsAppConnection + sendWhatsAppText (anti-SSRF)
+│       └── parser.ts            # Parser puro de payloads de webhook
+├── lib/                         # Utilitários transversais e clientes Supabase
+│   ├── security.ts              # CSRF/Origin, sanitização JSON, rate limit, PDF check
+│   ├── utils.ts
+│   └── supabase/                # client.ts, server.ts, admin.ts
+├── hooks/                       # Hooks React compartilhados
+└── middleware.ts                # Proteção de sessão (Supabase getUser)
+```
 
-1. Preencha as variáveis comentadas em `.env.local`:
-   - `SUPABASE_SECRET_KEY`: chave *Secret* / *Service Role* no painel do Supabase (`Settings → API Keys`). Necessária para o formulário público protegido `/captacao` e bootstrap automático do fundador.
-   - `CRM_OWNER`: e-mail da conta fundadora (será vinculada automaticamente como `Liderança` no primeiro login confirmado).
-   - `AUDIT_HASH_SALT`: string aleatória de 32+ bytes para hash de IP/telefone em `audit_logs` e `rate_limits`.
+## Variáveis de Ambiente
 
-2. Crie o usuário fundador no Supabase Auth (`Authentication → Users → Add user`, marcando *Auto Confirm User*).
+Copie `.env.example` para `.env.local` e preencha:
 
-3. Inicie o servidor:
-   ```bash
-   npm run dev
-   ```
-   Acesse `http://localhost:3000` (redireciona para `/login`).
+- `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: públicas.
+- `SUPABASE_SECRET_KEY`: somente servidor (captação pública `/captacao` e rate limit em banco).
+- `CRM_OWNER`: e-mail da conta fundadora (`Liderança`).
+- `AUDIT_HASH_SALT`: salt aleatório (32+ bytes) para hash de IP/telefone.
+- **WhatsApp Business Cloud API (quando ativar):**
+  - `WA_PHONE_ID`: ID numérico do número comercial na Meta.
+  - `WA_TOKEN`: token de acesso da Meta.
+  - `WA_APP_SECRET`: segredo do app Meta usado para validar `X-Hub-Signature-256` (HMAC-SHA256).
+  - `WA_WEBHOOK_VERIFY_TOKEN`: token aleatório usado no handshake `GET /api/webhooks/whatsapp`.
 
-## Camadas de Segurança Implementadas
+## Como rodar
 
-- **Banco de Dados (PostgreSQL + RLS forçado):**
-  - `ENABLE ROW LEVEL SECURITY` e `FORCE ROW LEVEL SECURITY` em **todas** as tabelas (`members`, `records`, `settings`, `audit_logs`, `rate_limits`).
-  - Privilégio mínimo: `PUBLIC` e `anon` possuem **zero** permissões em tabelas ou funções do schema `public`.
-  - Schema `private` não exposto ao PostgREST com funções auxiliares `SECURITY DEFINER` e `SET search_path = ''`.
-  - Policies com `TO authenticated`, `(select private.is_active_member())` / `(select private.is_leader())` — nunca usa `user_metadata` nem `auth.role()`.
-  - `public.rls_auto_enable()` bloqueada para `anon` e `authenticated`.
-  - `audit_logs` imutável (inserção apenas via RPCs autenticadas/servidor, leitura exclusiva para liderança).
-  - `rate_limits` persistente em banco, invisível a `anon`/`authenticated`.
-  - Índices únicos de integridade (`records_live_contact_uniq`, `records_meeting_slot_uniq`) + concorrência otimista (CAS) via RPCs atômicas.
-- **Storage Privado (`contracts`):**
-  - Bucket privado, limite de 5 MB, MIME restrito a `application/pdf`, validação de magic bytes `%PDF-` e controle por registro via `canReadContract()` em `/api/crm`.
-  - Downloads com `X-Content-Type-Options: nosniff` e `Cache-Control: private, no-store`.
-- **Aplicação & HTTP:**
-  - `middleware.ts` validando sessão com `supabase.auth.getUser()` (JWT verificado no servidor).
-  - Cookies `HttpOnly`, `SameSite=Lax`, `Secure` (em produção).
-  - `next.config.ts` com `CSP`, `HSTS`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `COOP`, `CORP` e `poweredByHeader: false`.
-  - Proteção CSRF (`Sec-Fetch-Site` + verificação de `Origin` contra `Host`/`NEXT_PUBLIC_APP_URL`).
-  - Sanitização recursiva contra Prototype Pollution (`__proto__`, `constructor`, `prototype`).
-  - Rate limiting persistente por IP/usuário/telefone.
-  - Validação anti-SSRF no check da API do WhatsApp (`WA_PHONE_ID` numérico estrito e `redirect: 'error'`).
-  - Prevenção de Open Redirect em `/login` e `/auth/callback`.
-  - Formulário público `/captacao` → `/api/capture` com `zod.strict()`, honeypot invisível, tempo mínimo de preenchimento (`>= 2s`), rate limit duplo e supressão de enumeração de contatos existentes.
+```bash
+npm install
+npm run dev
+```
+
+Validação de tipos e build:
+
+```bash
+npm run typecheck
+npm run build
+```
