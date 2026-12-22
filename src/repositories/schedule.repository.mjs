@@ -218,7 +218,7 @@ export function advanceMeeting(d, snap, now) {
   if (m.requested && now >= m.requested + 60 * minute) {
     if (!m.reminded) {
       m.reminded = now;
-      log(d, now, 'Simulação · Lembrete de escolha do novo horário após 1 hora');
+      log(d, now, 'Lembrete de escolha do novo horário após 1 hora');
     } else if (now < m.requested + 90 * minute) return false;
     if (now >= m.requested + 90 * minute) {
       delete m.requested;

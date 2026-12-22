@@ -138,17 +138,7 @@ export default function Implementation({settings,members,editable,initialTask,re
     {panel&&<Sheet title={panel==='map'?'Mapa das tarefas':'Bloqueios e dependências'} aside={<small>As duas frentes</small>} onClose={()=>setPanel('')}>
       <div className="ip-scroll">
         {panel==='map'?<>
-          <p className="ip-callout">Os checks originais cobrem o escopo anterior. Cada nova homologação tem seu próprio aceite. Abra uma tarefa para consultar o histórico.</p>
-          <details className="ip-release"><summary>Telas e arquivos alterados</summary>
-            <p><b>Visão geral e Implementações.</b> O menu e o atalho inicial abrem o plano compartilhado. As duas frentes, o manual, os cartões e os registros ficam na mesma área.</p>
-            <p>Interface</p>
-            <ul>{['app/crm.tsx','app/implementation.tsx','app/implementation-guide.tsx','app/implementation-task.tsx','app/implementation.css','app/commercial-tools.tsx'].map(file=><li key={file}><code>{file}</code></li>)}</ul>
-            <p>Roteiro, progresso, permissões e histórico</p>
-            <ul>{['lib/implementation.mjs','lib/plan-catalog.mjs','lib/plan-store.mjs','lib/team.mjs','app/api/crm/route.ts'].map(file=><li key={file}><code>{file}</code></li>)}</ul>
-            <p>Testes do painel</p>
-            <ul><li><code>tests/acceptance.mjs</code></li><li><code>tests/implementation.mjs</code></li></ul>
-            <p>As regras de venda e os cadastros operacionais permanecem na versão anterior. Alterações operacionais e conexões externas são tarefas do plano.</p>
-          </details>
+          <p className="ip-callout">Cada tarefa possui histórico e validação próprios. Abra um cartão para revisar critérios e dependências.</p>
           {[true,false].map(old=>{
             const group=cards.filter(t=>!!t.baseline===old);
             return <section key={String(old)} className="ip-group"><h3>{old?'Roteiro original':'Tarefas adicionadas'} · {group.length}</h3>

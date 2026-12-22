@@ -20,8 +20,8 @@ function Script({info,save,submit}){
  const base=info.script||initialScript();
  const [items,set]=useState(base.items);
  const edit=(i,v)=>set(items.map((item,j)=>i===j?{...item,...v}:item));
- return <details><summary>Roteiro experimental · {base.version?'Versão '+base.version:'Modelo inicial'}</summary>
- <p>Defina as etapas obrigatórias. Nas flexíveis, considere abordagens equivalentes. Cada critério tem o mesmo peso. Salvar o rascunho não ativa a IA.</p>
+ return <details><summary>Roteiro de avaliação · {base.version?'Versão '+base.version:'Modelo inicial'}</summary>
+ <p>Defina as etapas obrigatórias. Nas flexíveis, considere abordagens equivalentes. Cada critério tem o mesmo peso.</p>
  <form onSubmit={e=>{e.preventDefault();save({action:'meetingScript',version:base.version,items})}}>
  {items.map((item,i)=><div className="rv-step" key={i}>
  <label className="field">Etapa {i+1}<input required maxLength={160} value={item.label} onChange={e=>edit(i,{label:e.target.value})}/></label>
@@ -33,14 +33,14 @@ function Script({info,save,submit}){
 export function ReviewRules(props){
  const {info,month,period}=props;
  return <section className="panel supplemental rv"><h2>Reuniões e ranking</h2>
- <p>Simulação interna · Google Agenda, Meet e IA desconectados. O script comercial aguarda aprovação.</p>
+ <p>Avaliação interna da liderança. Integrações de Google Agenda, Meet e IA podem ser conectadas posteriormente.</p>
  <Weights {...props} key={month+'-'+info.weights[month]?.version}/>
  <Script {...props} key={info.script?.version}/></section>
 }
 function Materials({item,info,submit,save}){
  const old=info.materials[item.key];
- return <details><summary>{old?'Editar materiais':'Vincular materiais de teste'}</summary>
- <p>Visível para toda a equipe comercial. Use apenas arquivos de teste. As permissões do Drive permanecem inalteradas.</p>
+ return <details><summary>{old?'Editar materiais':'Vincular materiais'}</summary>
+ <p>Visível para toda a equipe comercial. As permissões do Drive permanecem inalteradas.</p>
  <form onSubmit={e=>{e.preventDefault();save({action:'meetingMaterial',key:item.key,id:item.d.id,version:old?.version||0,...Object.fromEntries(new FormData(e.currentTarget))})}}>
  <label className="field">Gravação no Google Drive<input type="url" name="video" defaultValue={old?.video} placeholder="https://drive.google.com/…"/></label>
  <label className="field">Transcrição no Drive ou Documentos<input type="url" name="transcript" defaultValue={old?.transcript} placeholder="https://docs.google.com/…"/></label>
@@ -49,8 +49,8 @@ function Materials({item,info,submit,save}){
 function Trial({item,info,submit,save}){
  const script=info.script;
  const [missed,set]=useState({});
- if(!script)return <p>Salve o roteiro experimental em Regras de atendimento para simular uma avaliação.</p>;
- return <details><summary>Simular avaliação manual · Roteiro {script.version}</summary>
+ if(!script)return <p>Salve o roteiro de avaliação em Regras de atendimento para registrar uma nota.</p>;
+ return <details><summary>Registrar avaliação manual · Roteiro {script.version}</summary>
  <form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);
  save({action:'meetingSimulation',key:item.key,id:item.d.id,version:0,scriptVersion:script.version,
  scores:script.items.map((_,i)=>({score:f.get('score'+i)===''?null:Number(f.get('score'+i)),missed:!!missed[i],evidence:f.get('evidence'+i)})),feedback:f.get('feedback')})}}>

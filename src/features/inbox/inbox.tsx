@@ -1,5 +1,4 @@
 // @ts-nocheck
-import {Demo} from '@/features/inbox/demo';
 import {ContactOptions} from '@/features/crm/follow';
 import {RepeatNotice} from '@/features/crm/repeat-notice';
 import {useState,useRef} from 'react';
@@ -28,9 +27,7 @@ export function Inbox({deals,open,save,busy,user,lead,ownername,settings}){
   if(d)save({...vals,action:'interaction',id:d.id,revision:d.revision},()=>form.reset());
   else if(!same)save({...vals,action:'create',requestId:request.current,conversation:true},j=>{find('');select(j.id)});
  }
- const [demo,setDemo]=useState(false);
- const intro=<div className="dm-wrap"><div className="dm-entry"><div><strong>Simulações de conversas</strong><small>9 casos fictícios · Sem envios ou alterações no CRM</small></div><button type="button" onClick={()=>setDemo(!demo)}>{demo?'Voltar às conversas':'Ver simulações'}</button></div>{demo&&<Demo/>}</div>;
- return <>{intro}<div hidden={demo}><div className="ccChannels" role="group" aria-label="Filtrar conversas por canal">
+ return <><div className="ccChannels" role="group" aria-label="Filtrar conversas por canal">
  {channels.map((name,i)=><button type="button" key={name} disabled={busy} aria-pressed={channel===name} onClick={()=>switchChannel(name)}>
  <span>{name}</span><b>{counts[i]}</b></button>)}</div>
  <div className="arrivalFilters" role="group" aria-label="Etapa de atendimento">{groups.map(g=><button type="button" key={g} aria-pressed={group===g} onClick={()=>{if(key==='new'&&phone&&!window.confirm('Descartar a nova conversa?'))return;select('');setGroup(g)}}>{g} · {inboxView(deals,channel,search,g).results.length}</button>)}</div>
@@ -55,7 +52,7 @@ export function Inbox({deals,open,save,busy,user,lead,ownername,settings}){
  <div><label className="field"><span>Canal</span><select name="source">{(source?[source]:sources).map(s=><option key={s}>{s}</option>)}</select></label></div>
  <label className="field"><span>Primeira mensagem do cliente</span><textarea required name="note" maxLength={2000}/></label>
  <label className="field"><span>Entrada em pré-vendas</span><select name="initial"><option value="new">Lead novo · aguardando resposta</option><option value="started">Em atendimento · equipe já respondeu</option></select></label>
- <button disabled={busy} className="primary">Registrar conversa e criar lead</button></>}</form>:<><h2>Histórico de atendimento</h2><p>Escolha um contato ou registre uma nova conversa para criar o lead no pré-vendas. Os registros são manuais e não enviam mensagens.</p></>}</section></div></div></>
+ <button disabled={busy} className="primary">Registrar conversa e criar lead</button></>}</form>:<><h2>Histórico de atendimento</h2><p>Escolha um contato ou registre uma nova conversa para criar o lead no pré-vendas. Os registros são manuais e não enviam mensagens.</p></>}</section></div></>
 }
 export function WhatsApp({lead}){
  const [status,set]=useState(''),[busy,B]=useState(false);

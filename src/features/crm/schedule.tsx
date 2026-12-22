@@ -1,7 +1,7 @@
 // @ts-nocheck
 import {useState} from 'react';
 import {localNow,agencies} from '@/domain/operation.mjs';
-import {absences,alerts,config21,dueEvents,instant,leaders,metrics,scheduler,stats} from '@/domain/scheduling.mjs';
+import {absences,alerts,config21,instant,leaders,metrics,scheduler,stats} from '@/domain/scheduling.mjs';
 import './schedule.css';
 const pct=n=>n==null?'—':(n*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
 const cash=n=>n==null?'—':(n/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -14,8 +14,8 @@ export function AgendaAlerts({deals,user,open}){
 export function AgendaRules(props){
  const r=config21(props.settings);
  return <section className="panel supplemental sc"><h2>Distribuição de reuniões</h2>
- <p>Segunda a sexta, das 9h às 19h de Brasília. Cada reunião ocupa uma hora. O aceite vence em 15 minutos comerciais.</p>
- <Rehearsal/><RuleForm {...props} r={r} key={r.version}/></section>
+ <p>Seg–sex, 9h–19h (Brasília) · 1h por reunião · 15 min úteis para aceite.</p>
+ <RuleForm {...props} r={r} key={r.version}/></section>
 }
 function RuleForm({r,members,save,submit}){
  const [order,set]=useState(leaders(members,r));
@@ -24,16 +24,15 @@ function RuleForm({r,members,save,submit}){
   save({action:'schedule21',version:r.version,min:num('min'),quota:num('quota'),limit:num('limit'),penalty:f.get('penalty'),auto:f.has('auto'),override:f.has('override'),order:order.map(x=>x.email),visible:f.getAll('visible').map(Number)});
  }}>
  <details open><summary>Conversão e novos closers</summary>
- <p>Maior conversão histórica entre os disponíveis. Em empate, menos atribuições e depois ordem alfabética. Preencha ambos os campos para reservar uma parcela das reuniões aos novatos.</p>
+ <p>Prioridade por conversão histórica. Preencha os campos abaixo para reservar cota aos iniciantes.</p>
  <div className="pair"><label className="field">Mínimo de reuniões realizadas<input type="number" min="1" max="100000" name="min" defaultValue={r.min??''} placeholder="A definir"/></label>
  <label className="field">Cota do grupo iniciante (%)<input type="number" min="0" max="100" name="quota" defaultValue={r.quota??''} placeholder="A definir"/></label></div>
  <label className="tick"><input name="override" type="checkbox" defaultChecked={r.override}/>Permitir troca do indicado com justificativa obrigatória</label>
  <label className="tick"><input name="auto" type="checkbox" defaultChecked={r.auto}/>Redistribuir após 15 minutos sem aceite e alertar a liderança</label>
- <p>Sem redistribuição ou sem substituto, o horário permanece reservado. O SDR e a liderança recebem um alerta.</p>
  <h3>Prioridade para assumir</h3>
  {order.map((m,i)=><div className="sc-line" key={m.email}><span>{i+1}. {m.name}</span>{i>0&&<button type="button" className="link" onClick={()=>{const copy=order.slice();copy.splice(i,1);copy.splice(i-1,0,m);set(copy)}}>Subir</button>}</div>)}
  </details>
- <details><summary>Ausências do cliente</summary><p>Histórico permanente por agência. Ausências na outra agência geram apenas aviso.</p>
+ <details><summary>Ausências do cliente</summary><p>Histórico por agência; faltas na outra marca geram apenas aviso.</p>
  <div className="pair"><label className="field">Aplicar a partir de quantas faltas?<input type="number" min="1" max="10000" name="limit" defaultValue={r.limit??''} placeholder="Sem limite definido"/></label>
  <label className="field">Consequência<select name="penalty" defaultValue={r.penalty}><option value="alert">Alertar liderança</option><option value="approval">Exigir autorização para reagendar</option><option value="lost">Marcar como perdida</option></select></label></div></details>
  <details><summary>Indicadores visíveis à liderança</summary><div className="sc-grid">{metrics.map((title,i)=><label key={i} className="tick"><input type="checkbox" name="visible" value={i} defaultChecked={r.visible.includes(i)}/>{title}</label>)}</div></details>
@@ -45,9 +44,9 @@ export function AgendaReport({info,members,deals,settings}){
  const [agency,set]=useState('');
  const group=r.visible.includes(11)?agency:'';
  const people=members.filter(m=>['Closer','Vendas'].includes(m.role)||deals.some(d=>[...(d.meetings||[]),d.meeting].some(t=>t?.closer===m.email||t?.assignments?.some(a=>a.email===m.email))));
- return <section className="panel supplemental sc"><div className="panelHead"><div><h2>Desempenho dos closers</h2><p>Histórico completo · Personalize em Regras de atendimento</p></div>
- {r.visible.includes(11)&&<label className="field">Empresa<select value={group} onChange={e=>set(e.target.value)}><option value="">Ambas</option>{agencies.map(x=><option key={x}>{x}</option>)}</select></label>}</div>
- {!people.length&&<p>Sem closers cadastrados ou reuniões no histórico.</p>}
+ return <section className="panel supplemental sc"><div className="panelHead"><div><h2>Desempenho dos closers</h2><p>Histórico completo</p></div>
+ {r.visible.includes(11)&&<select aria-label="Empresa" className="compactSelect" value={group} onChange={e=>set(e.target.value)}><option value="">Ambas</option>{agencies.map(x=><option key={x}>{x}</option>)}</select>}</div>
+ {!people.length&&<div className="empty"><span>Nenhum closer com reuniões registradas.</span></div>}
  {people.map(x=>{
   const s=stats(deals,x.email,group,info?.reviews);
   const values=[s.received,s.done,s.cancel,s.moved,pct(s.missRate),pct(s.rate),cash(s.value),cash(s.ticket),s.time==null?'—':s.time.toFixed(1)+' min',s.lost,s.grade==null?'—':s.grade.toFixed(1)+'/10'];
@@ -55,7 +54,7 @@ export function AgendaReport({info,members,deals,settings}){
    {values.map((v,i)=>r.visible.includes(i)&&<div className="sc-cell" key={i}><small>{metrics[i]}</small><b>{v}</b></div>)}
   </div></details>
  })}
- <p>Conversão considera uma venda por oportunidade, atribuída à última reunião realizada. Ausências consideram faltas sobre realizadas e faltas. Tempo de aceite em minutos corridos. Traço indica ausência de dados.</p>
+ {people.length>0&&<small>1 venda por oportunidade (última reunião realizada). Aceite em minutos corridos.</small>}
  </section>
 }
 export function Booking(props){
@@ -76,7 +75,7 @@ export function Booking(props){
  const action=result=>save({action:'meetingResult',result,note,id:d.id,revision:d.revision});
  if(d.consent==='Descadastrado')return <p>Contato encerrado a pedido do cliente.</p>;
  return <div className="sc stack">
- <p>Agenda interna · Horário de Brasília · Sem envio externo. As respostas do cliente são simulações.</p>
+ <p>Agenda interna · Horário de Brasília.</p>
  <div className="sc-cell">Ausências em {d.agency} · {counts.own}{counts.other>0&&<strong className="notice">Atenção · {counts.other} ausência(s) na outra agência, fora desta contagem.</strong>}</div>
  {m&&<div className="stack inset"><h3>{date(m.at)} · {m.status}</h3>
  <p>{ownername(m.closer)} · SDR {ownername(m.sdr)}</p><p>{m.participants} · {m.objective}</p><p className="preserve">{m.brief}</p>
@@ -85,14 +84,14 @@ export function Booking(props){
  {m.alert&&<p className="notice">{m.alert}</p>}
  {m.priority===user.email&&<button className="primary" disabled={busy} onClick={()=>send('take')}>Assumir reunião</button>}
  {!m.accepted&&user.email===m.closer&&<button className="primary" disabled={busy} onClick={()=>action('Confirmar passagem')}>Li o histórico e aceito a reunião</button>}
- <details><summary>Lembretes e mensagens simuladas</summary>
+ <details><summary>Lembretes e mensagens</summary>
  <p>WhatsApp do closer · Nova reunião com {d.name} em {date(m.at)}. Confira a ficha e confirme o recebimento.</p>
  <p>24h antes · Podemos confirmar nossa reunião de {date(m.at)}?</p>
  <p>1h antes · Nos encontramos em uma hora. [Link simulado]</p>
  <p>No horário · Já estou na sala. [Link simulado]</p>
  <p>Após 10 min sem entrada · Precisa de ajuda para acessar?</p>
  <p>Registro manual de contato externo</p><div className="tools">{['Confirmação enviada','Lembrete enviado'].map(v=><button type="button" key={v} className="secondary" disabled={busy||m[v]} onClick={()=>action(v)}>{m[v]?'✓ ':''}{v}</button>)}</div></details>
- <h3>Simular resposta do cliente</h3><div className="tools">
+ <h3>Resposta do cliente</h3><div className="tools">
  <button className="secondary" disabled={busy||m.confirmed} onClick={()=>send('confirm')}>Confirmar presença</button>
  <button className="secondary" disabled={busy} onClick={()=>send('change')}>Reagendar reunião</button>
  <button className="secondary" onClick={()=>show(!cancel)}>Cancelar reunião</button></div>
@@ -125,24 +124,4 @@ export function Booking(props){
  <button className="primary" disabled={busy||!first}>{pending?'Reagendar e transferir':'Agendar e transferir'}</button>
  </form></details>}
  </div>
-}
-
-function Rehearsal(){
- const [step,set]=useState(-1440),[answered,confirm]=useState(false),[joined,enter]=useState(false);
- const m={at:'2027-01-12T15:00',status:'Agendada',confirmed:answered,joined:joined&&step>=0,closer:'Stefanie',sdr:'Gustavo'};
- const now=instant(m.at)+step*60000;
- const event=dueEvents(m,now)[0];
- const message=event?.startsWith('24h')?'Oi, Helena! Nossa reunião é amanhã às 15h, no horário de Brasília. Podemos confirmar?':
- event?.startsWith('1h')?'Helena, faltando uma hora para a reunião, aqui está o acesso à sala. [Link de teste]':
- event?.startsWith('Início')?'Oi, Helena! Já estou na sala. Pode entrar por aqui. [Link de teste]':
- event?.startsWith('10 min')?'Helena, está com dificuldade para entrar? Posso ajudar por aqui.':'';
- return <details><summary>Simular lembretes e ausência</summary>
- <p>Reunião fictícia com Helena · terça às 15h. Escolha um momento para ver o que o cliente e a equipe receberiam. Nada será salvo ou enviado.</p>
- <div className="tools">{[[-1440,'24h antes'],[-60,'1h antes'],[0,'15h'],[10,'15h10'],[15,'15h15']].map(([v,label])=><button type="button" className={step===v?'primary':'secondary'} aria-pressed={step===v} key={v} onClick={()=>set(v)}>{label}</button>)}</div>
- <label className="tick"><input type="checkbox" checked={answered} onChange={e=>confirm(e.target.checked)}/>Helena confirmou presença</label>
- {step>=0&&<label className="tick"><input type="checkbox" checked={joined} onChange={e=>enter(e.target.checked)}/>Helena entrou na sala</label>}
- <div className="sc-cell" aria-live="polite"><b>{date(localNow(new Date(now)))} · Cliente</b>{message||'Nenhuma mensagem neste momento.'}
- {step===-1440&&!answered&&<small>Confirmar presença · Reagendar · Cancelar</small>}
- <b>Equipe</b>{m.joined?'Cliente na sala. A mensagem de espera foi suspensa.':step===15?'Registro de falta liberado. Após a falta, Gustavo faz a tentativa imediata de reagendamento.':step===-60&&!answered?'Gustavo recebe o alerta de confirmação pendente. O horário permanece reservado.':answered?'Presença confirmada.':'Aguardando confirmação.'}</div>
- </details>
 }
