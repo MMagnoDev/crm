@@ -45,7 +45,7 @@ src/
 
 ## Variáveis de Ambiente
 
-Copie `.env.example` para `.env.local` e preencha:
+Crie um arquivo `.env.local` na raiz do projeto com as variáveis abaixo:
 
 - `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: públicas.
 - `SUPABASE_SECRET_KEY`: somente servidor (captação pública `/captacao` e rate limit em banco).
