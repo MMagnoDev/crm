@@ -13,6 +13,8 @@ function safeNext(raw: string | null): string {
   return raw;
 }
 
+const proof = ["CD", "MD", "CC"];
+
 function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
@@ -63,7 +65,9 @@ function LoginForm() {
           return;
         }
         setIsError(false);
-        setMessage("Se este e-mail estiver autorizado, enviamos um link de acesso para sua caixa de entrada.");
+        setMessage(
+          "Se este e-mail estiver autorizado, enviamos um link de acesso para sua caixa de entrada."
+        );
       }
     } catch {
       setIsError(true);
@@ -78,86 +82,113 @@ function LoginForm() {
       <div className="cc-login-theme">
         <ThemeToggle />
       </div>
-      <section className="cc-login-card" aria-labelledby="login-title">
-        <div className="cc-login-brand">
-          <img src="/comuniclean-flat.svg" alt="" width={32} height={32} />
-          <div>
-            <strong>ComuniClean</strong>
-            <small>Clean Design · Minimum Design</small>
+
+      <section className="cc-login-split" aria-labelledby="login-title">
+        <div className="cc-login-aside">
+          <div className="cc-login-orb" aria-hidden="true" />
+
+          <div className="cc-login-aside-brand">
+            <div className="cc-login-logo-box">
+              <img src="/comuniclean-flat.svg" alt="" width={20} height={20} />
+            </div>
+            <span>ComuniClean</span>
+          </div>
+
+          <h2 className="cc-login-tagline">Onde a operação comercial flui.</h2>
+
+          <div className="cc-login-proof">
+            <div className="cc-login-avatars" aria-hidden="true">
+              {proof.map((initials) => (
+                <span key={initials} className="cc-login-avatar">
+                  {initials}
+                </span>
+              ))}
+            </div>
+            <span className="cc-login-proof-text">Clean Design · Minimum Design</span>
           </div>
         </div>
 
-        <h1 id="login-title">Acesso à operação comercial</h1>
-        <p className="cc-login-sub">
-          Área restrita a integrantes autorizados da equipe.
-        </p>
+        <div className="cc-login-main">
+          <div className="cc-login-mobile-brand">
+            <img src="/comuniclean-flat.svg" alt="" width={26} height={26} />
+            <span>ComuniClean</span>
+          </div>
 
-        <div className="cc-login-tabs-wrap">
-          <SlidingTabs
-            equalWidth
-            ariaLabel="Método de entrada"
-            items={[
-              { value: "password", label: "E-mail e senha" },
-              { value: "magic", label: "Link por e-mail" },
-            ]}
-            value={mode}
-            onChange={(next) => {
-              setMode(next as "password" | "magic");
-              setMessage("");
-            }}
-          />
-        </div>
+          <div className="cc-login-head">
+            <h1 id="login-title">Bem-vindo de volta</h1>
+            <p className="cc-login-sub">Entre na sua conta ComuniClean.</p>
+          </div>
 
-        <form key={mode} onSubmit={handleSubmit} className="cc-login-form tabEnter">
-          <label className="field">
-            <span>E-mail corporativo</span>
-            <input
-              type="email"
-              name="email"
-              autoComplete="email"
-              required
-              maxLength={160}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="nome@empresa.com.br"
+          <div className="cc-login-tabs-wrap">
+            <SlidingTabs
+              equalWidth
+              ariaLabel="Método de entrada"
+              items={[
+                { value: "password", label: "E-mail e senha" },
+                { value: "magic", label: "Link por e-mail" },
+              ]}
+              value={mode}
+              onChange={(next) => {
+                setMode(next as "password" | "magic");
+                setMessage("");
+              }}
             />
-          </label>
+          </div>
 
-          {mode === "password" && (
+          <form key={mode} onSubmit={handleSubmit} className="cc-login-form tabEnter">
             <label className="field">
-              <span>Senha</span>
+              <span>E-mail corporativo</span>
               <input
-                type="password"
-                name="password"
-                autoComplete="current-password"
+                type="email"
+                name="email"
+                autoComplete="email"
                 required
-                minLength={8}
-                maxLength={128}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Sua senha"
+                maxLength={160}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="nome@empresa.com.br"
               />
             </label>
-          )}
 
-          {message && (
-            <p role={isError ? "alert" : "status"} className={isError ? "cc-login-alert" : "cc-login-ok"}>
-              {message}
-            </p>
-          )}
+            {mode === "password" && (
+              <label className="field">
+                <span>Senha</span>
+                <input
+                  type="password"
+                  name="password"
+                  autoComplete="current-password"
+                  required
+                  minLength={8}
+                  maxLength={128}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                />
+              </label>
+            )}
 
-          <button type="submit" className="primary cc-login-btn" disabled={busy}>
-            {busy
-              ? "Validando…"
-              : mode === "password"
-                ? "Entrar no ComuniClean"
-                : "Enviar link de acesso"}
-          </button>
-        </form>
+            {message && (
+              <p
+                role={isError ? "alert" : "status"}
+                className={isError ? "cc-login-alert" : "cc-login-ok"}
+              >
+                {message}
+              </p>
+            )}
 
-        <p className="cc-login-foot">
-          Protegido por Supabase Auth, Row Level Security e trilha de auditoria.
-        </p>
+            <button type="submit" className="primary cc-login-btn" disabled={busy}>
+              {busy
+                ? "Validando…"
+                : mode === "password"
+                  ? "Entrar no ComuniClean"
+                  : "Enviar link de acesso"}
+            </button>
+          </form>
+
+          <p className="cc-login-foot">
+            Acesso restrito a integrantes autorizados da equipe.
+          </p>
+        </div>
       </section>
     </div>
   );
@@ -165,7 +196,13 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="cc-login-shell"><p>Carregando…</p></div>}>
+    <Suspense
+      fallback={
+        <div className="cc-login-shell">
+          <p>Carregando…</p>
+        </div>
+      }
+    >
       <LoginForm />
     </Suspense>
   );

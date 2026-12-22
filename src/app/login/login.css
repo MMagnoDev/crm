@@ -14,43 +14,143 @@
   z-index: 2;
 }
 
-.cc-login-card {
-  width: min(400px, 100%);
+.cc-login-split {
+  width: min(780px, 100%);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   background: var(--ivory);
   border: 1px solid var(--line);
-  border-radius: var(--radius-xl);
-  padding: 28px 26px;
-  box-shadow: var(--shadow-sm);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  animation: cc-modal-in 240ms var(--ease-out) both;
 }
 
-.cc-login-brand {
+/* Left brand panel (SignIn6 adapted to ComuniClean Cobalt) */
+.cc-login-aside {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 36px;
+  background: linear-gradient(180deg, #0a6ec1 0%, #05498a 100%);
+  color: #ffffff;
+  overflow: hidden;
+  min-height: 440px;
+}
+
+.dark .cc-login-aside {
+  background: linear-gradient(180deg, #0c5aa1 0%, #082f59 100%);
+}
+
+.cc-login-orb {
+  position: absolute;
+  top: -96px;
+  right: -96px;
+  width: 240px;
+  height: 240px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+  filter: blur(52px);
+  pointer-events: none;
+}
+
+.cc-login-aside-brand {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 24px;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
-.cc-login-brand strong {
-  display: block;
+.cc-login-logo-box {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+.cc-login-tagline {
+  position: relative;
+  margin: auto 0 0;
+  max-width: 14ch;
   font-family: var(--font-display), var(--font-sans), sans-serif;
-  font-size: 16px;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.cc-login-proof {
+  position: relative;
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cc-login-avatars {
+  display: flex;
+}
+
+.cc-login-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 99px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.94);
+  color: #05498a;
+  box-shadow: 0 0 0 2px rgba(10, 110, 193, 0.75);
+}
+
+.cc-login-avatar + .cc-login-avatar {
+  margin-left: -8px;
+}
+
+.cc-login-proof-text {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* Right form column */
+.cc-login-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding: 36px 32px;
+}
+
+.cc-login-mobile-brand {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--ink);
+  margin-bottom: 4px;
 }
 
-.cc-login-brand small {
-  display: block;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.cc-login-card h1 {
+.cc-login-head h1 {
   font-family: var(--font-display), var(--font-sans), sans-serif;
   font-size: 1.375rem;
   font-weight: 600;
   letter-spacing: -0.03em;
-  margin: 0 0 4px;
+  margin: 0;
   color: var(--ink);
   text-wrap: balance;
 }
@@ -58,24 +158,24 @@
 .cc-login-sub {
   font-size: 13px;
   color: var(--muted);
-  margin: 0 0 20px;
+  margin: 3px 0 0;
   text-wrap: pretty;
 }
 
 .cc-login-tabs-wrap {
-  margin-bottom: 18px;
+  margin: 0;
 }
 
 .cc-login-form {
   display: grid;
-  gap: 14px;
+  gap: 13px;
 }
 
 .cc-login-btn {
   width: 100%;
   justify-self: stretch;
   padding: 10px 14px;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .cc-login-alert {
@@ -97,10 +197,34 @@
 }
 
 .cc-login-foot {
-  margin-top: 20px;
+  margin-top: 4px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
   font-size: 12px;
   color: var(--stone);
   text-align: center;
+}
+
+@media (max-width: 720px) {
+  .cc-login-split {
+    grid-template-columns: 1fr;
+    max-width: 420px;
+  }
+  .cc-login-aside {
+    display: none;
+  }
+  .cc-login-mobile-brand {
+    display: flex;
+  }
+  .cc-login-main {
+    padding: 28px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-login-split {
+    animation-name: cc-fade-in;
+    animation-duration: 150ms;
+    animation-timing-function: ease;
+  }
 }
