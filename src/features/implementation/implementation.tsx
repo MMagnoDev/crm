@@ -1,6 +1,7 @@
 'use client';
 import {useState} from 'react';
-import {BriefcaseBusiness,Check,ChevronRight,CircleCheck,CircleDashed,Clock3,CodeXml,Hourglass,ListChecks,LockKeyhole,Search,ShieldCheck,SlidersHorizontal,UserRound,BookOpen,Layers3,ListFilter} from 'lucide-react';
+import {Check,ChevronRight,Hourglass,Search,SlidersHorizontal} from 'lucide-react';
+import {SlidingTabs} from '@/components/sliding-tabs';
 import {approvals} from '@/domain/plan-support.mjs';
 import {progress} from '@/domain/implementation.mjs';
 import {fronts,priorities,statuses} from '@/domain/plan-catalog.mjs';
@@ -31,15 +32,14 @@ const clean=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowe
 export function ImplementationSummary({settings,members,onOpen}:Data&{onOpen:(id?:string)=>void}){
   const {done,next,total}:Plan=progress(settings,members);
   return <button className="implementationLink" onClick={()=>onOpen()}>
-    <ListChecks size={21}/><span><b>Implementações</b>
+    <span><b>Implementações</b>
       <small>{next?'Ver tarefas e autorizações':done.size===total?'Plano concluído':'Conferir bloqueios'}</small>
-    </span><span className="planCount">{done.size}/{total}</span><ChevronRight size={18}/>
+    </span><span className="planCount">{done.size}/{total}</span><ChevronRight size={16}/>
   </button>;
 }
 function State({task}:{task:Task}){
   const index=statuses.indexOf(task.status);
-  const Icon=[CircleDashed,Clock3,LockKeyhole,ShieldCheck,CircleCheck][index];
-  return <span className={'ip-status ip-s'+index}><Icon size={15}/>{task.status}</span>
+  return <span className={'ip-status ip-s'+index}>{task.status}</span>
 }
 const blanks={approval:'',focus:'',phase:'',executor:'',reviewer:'',priority:'',status:'',query:'',origin:''};
 export default function Implementation({settings,members,editable,initialTask,refresh,initialFront,onFront}:Props){
@@ -84,40 +84,36 @@ export default function Implementation({settings,members,editable,initialTask,re
   return <div className="ip ip-board">
     <div className="ip-stats">
       {stats.map(({count,total},i)=>{
-        const Icon=[Layers3,BriefcaseBusiness,CodeXml][i];
         const pct=Math.round(count*100/total);
         return <button key={i} className={'ip-stat ip-c'+i} onClick={()=>i?pick(i-1):setPanel('map')}>
-          <span><Icon size={19}/>{['Progresso geral',...fronts][i]}</span>
+          <span>{['Progresso geral',...fronts][i]}</span>
           <strong>{count}<span> de {total}</span><em>{pct}%</em></strong>
           <span className="ip-track"><i style={{width:pct+'%'}}/></span>
-          <small>{i===0?'Ver mapa das tarefas':count===1?'1 tarefa concluída':count+' tarefas concluídas'}{i===0&&<ChevronRight size={15}/>}</small>
+          <small>{i===0?'Ver mapa das tarefas':count===1?'1 tarefa concluída':count+' tarefas concluídas'}{i===0&&<ChevronRight size={14}/>}</small>
         </button>
       })}
     </div>
     <div className="ip-focus" role="group" aria-label="Foco das implementações">
-      {focuses.map((f,i)=><button key={f.name} aria-pressed={filters.focus===f.name} onClick={()=>{pick(2);filter({...blanks,focus:filters.focus===f.name?'':f.name})}}>
-       <i className={'ip-dot dot'+i}/><span>{f.name}</span><strong>{cards.filter(f.test).length}</strong>
+      {focuses.map((f)=><button key={f.name} aria-pressed={filters.focus===f.name} onClick={()=>{pick(2);filter({...blanks,focus:filters.focus===f.name?'':f.name})}}>
+       <span>{f.name}</span><strong>{cards.filter(f.test).length}</strong>
       </button>)}
     </div>
     {filters.focus===focuses[2].name&&<div className="ip-wa"><strong>Solicitação da API do WhatsApp</strong>
       <p>O inventário reúne os dados da Clean e da Minimum. A aprovação de um cartão não envia solicitações à Meta nem altera o número em uso.</p>
-      <button className="ip-inline" onClick={()=>open('meta-assets')}>Consultar dados necessários <ChevronRight size={16}/></button></div>}
+      <button className="ip-inline" onClick={()=>open('meta-assets')}>Consultar dados necessários <ChevronRight size={15}/></button></div>}
     <section className="panel ip-now">
       <button onClick={()=>next?open(next.id):setPanel(done.size===total?'map':'blocks')}>
-        <i className="ip-icon"><ListChecks size={22}/></i>
         <span><small>{next?'Primeira tarefa sem dependências':done.size===total?'Plano concluído':'Nenhuma tarefa liberada'}</small>
           <b>{next?.title||(done.size===total?'Revisar entregas':'Resolver bloqueios')}</b>
           {next&&<span>{fronts[next.front]} · {next.status===statuses[3]?'Validação de ':''}{who(next.assignee)}</span>}
-        </span><ChevronRight size={19}/></button>
+        </span><ChevronRight size={16}/></button>
       <button onClick={()=>setPanel('blocks')}>
-        <i className="ip-icon ip-warning"><LockKeyhole size={19}/></i>
         <span><small>Bloqueios</small><b>{blocked.length?blocked.length+(blocked.length===1?' tarefa bloqueada':' tarefas bloqueadas'):'Sem bloqueios manuais'}</b>
-          <span>{waiting.length} {waiting.length===1?'aguarda outra tarefa':'aguardam outras tarefas'}</span></span><ChevronRight size={19}/></button>
+          <span>{waiting.length} {waiting.length===1?'aguarda outra tarefa':'aguardam outras tarefas'}</span></span><ChevronRight size={16}/></button>
     </section>
     <div className="ip-toolbar">
-      <div className="seg ip-tabs" role="group" aria-label="Filtrar por frente">{[2,0,1].map(n=>{const label=fronts[n]||"Todas";return (
-        <button key={label} aria-pressed={front===n} className={front===n?'on':''} onClick={()=>pick(n)}>{label}</button>)})}</div>
-      <button type="button" className="ip-inline" onClick={()=>document.getElementById('ip-support')?.scrollIntoView({behavior:'smooth'})}><BookOpen size={17}/>Playbook e registros</button>
+      <SlidingTabs ariaLabel="Filtrar por frente" items={[2,0,1].map(n=>({value:String(n),label:fronts[n]||'Todas'}))} value={String(front)} onChange={v=>pick(Number(v))}/>
+      <button type="button" className="ip-inline" onClick={()=>document.getElementById('ip-support')?.scrollIntoView({behavior:'smooth'})}>Playbook e registros</button>
     </div>
     <section className="panel ip-table">
       <div className="ip-listhead"><div><h2>{subset.length} {subset.length===1?'tarefa':'tarefas'}</h2>
@@ -130,13 +126,13 @@ export default function Implementation({settings,members,editable,initialTask,re
       </label>)}</div>}
       {(!!active||!!saved)&&<div className="ip-notices">{saved&&<span role="status"><Check size={16}/>{saved}</span>}{!!active&&<button className="ip-inline" onClick={()=>filter(blanks)}>Limpar filtros</button>}</div>}
       <div className="ip-line ip-columns"><span>Tarefa e fase</span><span>Responsável</span><span>Prioridade</span><span>Situação</span><span/></div>
-      {!subset.length&&<div className="empty"><ListFilter/>Nenhuma tarefa com esses filtros.<button className="ip-inline" onClick={()=>filter(blanks)}>Mostrar todas</button></div>}
+      {!subset.length&&<div className="empty"><span>Nenhuma tarefa com esses filtros.</span><button className="ip-inline" onClick={()=>filter(blanks)}>Mostrar todas</button></div>}
       {subset.map(t=><button className="ip-line ip-row" key={t.id} onClick={()=>open(t.id)}>
         <span className="ip-taskname"><b>{String(t.order+1).padStart(2,'0')} · {t.title}</b><small>{t.kind}{t.status!==statuses[4]?' · '+t.approval:''}</small><small>{t.phase}{t.integration?' · '+t.stage:''}</small>
           {(t.blocked||t.pending.length>0)&&<small className={t.blocked?'ip-danger':'ip-wait'}><Hourglass size={13}/>{blockText(t)}</small>}</span>
-        <span className="ip-person"><UserRound size={16}/><span>{who(t.executor)}{t.due&&<small>Até {t.due.split('-').reverse().join('/')}</small>}{t.status===statuses[3]&&<small>Valida · {who(t.reviewer)}</small>}</span></span>
+        <span className="ip-person"><span>{who(t.executor)}{t.due&&<small>Até {t.due.split('-').reverse().join('/')}</small>}{t.status===statuses[3]&&<small>Valida · {who(t.reviewer)}</small>}</span></span>
         <span className={'ip-priority ip-p'+priorities.indexOf(t.priority)}><i/>{t.priority}</span>
-        <State task={t}/><ChevronRight size={16}/>
+        <State task={t}/><ChevronRight size={15}/>
       </button>)}
     </section>
     {panel&&<Sheet title={panel==='map'?'Mapa das tarefas':'Bloqueios e dependências'} aside={<small>As duas frentes</small>} onClose={()=>setPanel('')}>

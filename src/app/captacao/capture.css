@@ -28,9 +28,10 @@
 }
 
 .cap-brand strong {
-  font-size: 15px;
-  font-weight: 620;
-  letter-spacing: -0.015em;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .cap-actions {
@@ -49,18 +50,21 @@
 }
 
 .capture h1 {
-  font-size: clamp(1.4rem, 3vw, 1.75rem);
-  letter-spacing: -0.025em;
-  font-weight: 620;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: clamp(1.5rem, 3vw, 1.875rem);
+  letter-spacing: -0.03em;
+  font-weight: 600;
   margin: 0;
-  line-height: 1.25;
+  line-height: 1.2;
   color: var(--ink);
+  text-wrap: balance;
 }
 
 .capture p {
   margin: 6px 0 22px;
   font-size: 13.5px;
   color: var(--muted);
+  text-wrap: pretty;
 }
 
 .capture form {
@@ -106,7 +110,7 @@
   height: 17px;
   margin: 2px 0 0;
   flex-shrink: 0;
-  accent-color: var(--ink);
+  accent-color: var(--accent);
 }
 
 .capture button.primary {
@@ -125,9 +129,10 @@
 }
 
 .capture h2, .capture legend {
-  font-size: 14px;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--ink);
   margin: 0;
   padding: 0;
@@ -171,8 +176,9 @@
 }
 
 .capture .revenue label:has(:checked) {
-  border-color: var(--ink);
-  background: var(--parchment);
+  border-color: var(--accent-border);
+  background: var(--accent-wash);
+  color: var(--clay);
   font-weight: 560;
 }
 
@@ -180,7 +186,7 @@
   width: 16px;
   height: 16px;
   flex: none;
-  accent-color: var(--ink);
+  accent-color: var(--accent);
   margin: 0;
   padding: 0;
 }

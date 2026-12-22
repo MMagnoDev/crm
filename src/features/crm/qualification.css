@@ -1,11 +1,41 @@
-.qual-test.panel{margin:0 0 18px;padding:16px 20px}
-.qual-test summary{font-weight:650;cursor:pointer}
-.qual-test summary small{display:inline-block;margin-left:10px;background:var(--parchment);color:var(--ink);border-radius:16px;padding:4px 10px;font-weight:500}
-.qual-test fieldset{min-width:0;border:0;padding:0;margin:20px 0}
-.qual-test legend{padding:0;font-weight:600;font-size:15px}
-.qual-options{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
-.qual-options button{font-size:14px;line-height:1.4;text-align:left;padding:10px 13px;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:var(--ivory)}
-.qual-options button:hover{border-color:var(--clay)}
-.qual-options button[aria-pressed=true]{color:var(--ivory);background:var(--ink);border-color:var(--ink)}
-.qual-test .qual-result{padding:14px;background:var(--parchment);border-radius:12px;margin:12px 0;font-size:14px}
-.qual-test p{margin:10px 0}
+.qual-test.panel { margin: 0 0 14px; padding: 12px 18px; }
+.qual-test summary { font-weight: 560; font-size: 13.5px; cursor: pointer; color: var(--ink); }
+.qual-test summary small {
+  display: inline-block;
+  margin-left: 8px;
+  background: var(--parchment);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: 99px;
+  padding: 2px 9px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.qual-test fieldset { min-width: 0; border: 0; padding: 0; margin: 16px 0; }
+.qual-test legend { padding: 0; font-weight: 560; font-size: 13.5px; color: var(--ink); }
+.qual-options { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.qual-options button {
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  background: var(--ivory);
+}
+.qual-options button:hover { border-color: var(--line-strong); background: var(--parchment); }
+.qual-options button[aria-pressed=true] {
+  color: var(--clay);
+  background: var(--accent-wash);
+  border-color: var(--accent-border);
+}
+.qual-test .qual-result {
+  padding: 12px 14px;
+  background: var(--parchment);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  margin: 12px 0;
+  font-size: 13px;
+}
+.qual-test p { margin: 8px 0; color: var(--muted); font-size: 13px; }
