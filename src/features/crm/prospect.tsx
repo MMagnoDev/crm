@@ -6,12 +6,14 @@ export function ManualFields({settings}:any){
  const list=origins(settings);
  return <div className="pr-fields">
   <strong>Prospecção própria</strong>
-  <p>O contato fica na sua carteira, sem rodízio ou prazo para a primeira resposta. Para distribuir uma mensagem recebida, use Conversas → Nova conversa.</p>
-  <label className="field"><span>Origem da prospecção *</span><select required name="originId" key={list.version} defaultValue="">
-   <option value="" disabled>Selecione a origem</option>
-   {list.items.filter((t:any)=>t.active).map((t:any)=><option key={t.id} value={t.id}>{t.label}</option>)}
-  </select></label>
-  <label className="field"><span>Detalhes da origem (opcional)</span><textarea maxLength={500} name="detail" placeholder="Nome do evento, indicação ou contexto do contato"/></label>
+  <p>Fica na sua carteira, sem rodízio. Para distribuir mensagens recebidas, use Conversas.</p>
+  <div className="pair">
+   <label className="field"><span>Origem da prospecção *</span><select required name="originId" key={list.version} defaultValue="">
+    <option value="" disabled>Selecione a origem</option>
+    {list.items.filter((t:any)=>t.active).map((t:any)=><option key={t.id} value={t.id}>{t.label}</option>)}
+   </select></label>
+   <label className="field"><span>Detalhes da origem (opcional)</span><input maxLength={500} name="detail" placeholder="Evento, indicação ou contexto"/></label>
+  </div>
  </div>
 }
 export function OriginManager({settings,save,busy}:any){

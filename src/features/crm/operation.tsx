@@ -23,25 +23,23 @@ export function Contact({d={},act,submit,deals,open,lead,members,createKey,done,
  const matches=contactKey(contact).length>2?deals.filter(x=>x.id!==d.id&&(x.contactKey===contactKey(contact)||normalize(x.name).includes(normalize(contact))||normalize(x.company).includes(normalize(contact)))):[];
  const exists=matches.find(x=>x.contactKey===contactKey(contact)&&['Aberta','Repescagem'].includes(x.status));
  return <form onSubmit={e=>act(e,creating?'create':'contact',creating?{requestId:createKey.current,manual:true,originVersion:origins(settings).version}:{},done)}>
-  <Field label="Telefone ou e-mail"><input required autoFocus={creating} name="contact" value={contact} onChange={e=>setContact(e.target.value)} placeholder="Localize o contato antes de cadastrar"/></Field>
+  {creating?<div className="pair"><Field label="Telefone ou e-mail"><input required autoFocus name="contact" value={contact} onChange={e=>setContact(e.target.value)} placeholder="Localize o contato antes de cadastrar"/></Field><Field label="Produto ou serviço de interesse"><input required name="product" placeholder="Ex.: identidade visual" list="oferta"/></Field></div>:<Field label="Telefone ou e-mail"><input required name="contact" value={contact} onChange={e=>setContact(e.target.value)} placeholder="Localize o contato antes de cadastrar"/></Field>}
   {matches.length>0&&<div className="notice"><strong>{exists?'Contato com atendimento em andamento':'Histórico encontrado'}</strong>{matches.slice(0,4).map(x=><button className="pathRow" type="button" key={x.id} onClick={()=>open(x)}>{x.name} · {x.status}<ChevronRight size={15}/></button>)}</div>}
-  <Field label="Nome do cliente ou empresa"><input required name="name" defaultValue={d.name}/></Field>
-  <Field label="Empresa"><input name="company" defaultValue={d.company}/></Field>
-  {creating&&<Field label="Produto ou serviço de interesse"><input required name="product" placeholder="Ex.: identidade visual" list="oferta"/></Field>}
+  <div className="pair"><Field label="Nome do cliente ou empresa"><input required name="name" defaultValue={d.name}/></Field><Field label="Empresa"><input name="company" defaultValue={d.company}/></Field></div>
   <div className="pair"><Field label="Agência"><select name="agency" value={agency} onChange={e=>setAgency(e.target.value)}>{options(agencies)}</select></Field><Field label="Canal"><select name="source" value={source} onChange={e=>setSource(e.target.value)}>{options(channels)}</select></Field></div>
   {creating&&exists&&<RepeatNotice deal={exists} agency={agency} settings={settings} save={save} busy={busy}/>}
   {creating&&<ManualFields settings={settings}/>}
-  {creating&&<details><summary>Agendar próximo contato (opcional)</summary><div className="pair"><Field label="Próxima ação"><input name="next"/></Field><Field label="Data do retorno"><input type="date" name="due"/></Field></div></details>}
   <Field label="Permissão de contato"><select name="consent" value={permission} onChange={e=>setPermission(e.target.value)}>{options(consent)}</select></Field>
   {permission==='Autorizado'&&<div className="pair"><Field label="Origem da permissão"><input name="permissionSource" required defaultValue={d.consent==='Descadastrado'?'':d.permissionSource}/></Field><Field label="Data da permissão"><input name="permissionDate" type="date" max={businessDay()} required defaultValue={d.consent==='Descadastrado'?businessDay():d.permissionDate||businessDay()}/></Field></div>}
-  <details><summary>Indicação, histórico e campanha</summary><div className="stack">
+  {creating&&<details className="formDisclosure"><summary>Agendar próximo contato (opcional)</summary><div className="pair"><Field label="Próxima ação"><input name="next"/></Field><Field label="Data do retorno"><input type="date" name="due"/></Field></div></details>}
+  <details className="formDisclosure"><summary>Indicação, histórico e campanha</summary><div className="stack">
    <Field label="Origem da indicação ou campanha"><input name="origin" defaultValue={d.origin}/></Field>
    <Field label="Histórico anterior"><textarea name="priorHistory" defaultValue={d.priorHistory}/></Field>
    <Field label="Última compra"><select name="group" defaultValue={d.group}><option value="">Sem classificação</option>{options(groups)}</select></Field>
    <Field label="Abordagem do piloto"><select name="approach" defaultValue={d.approach} disabled={permission!=='Autorizado'}><option value="">Fora do piloto</option>{options(approaches)}</select></Field>
    <p>Para o piloto, registre a autorização e a última compra.</p>
   </div></details>
-  {!exists&&submit(creating?'Criar oportunidade':'Salvar dados')}
+  {!exists&&<div className="formFooter">{submit(creating?'Criar oportunidade':'Salvar dados')}</div>}
  </form>
 }
 export function Diagnose({d,act,submit,settings}){

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Eye, EyeOff } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SlidingTabs } from "@/components/sliding-tabs";
@@ -21,6 +22,7 @@ function LoginForm() {
   const [mode, setMode] = useState<"password" | "magic">("password");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(
     params.get("error") === "auth"
@@ -130,6 +132,7 @@ function LoginForm() {
               value={mode}
               onChange={(next) => {
                 setMode(next as "password" | "magic");
+                setShowPassword(false);
                 setMessage("");
               }}
             />
@@ -153,17 +156,32 @@ function LoginForm() {
             {mode === "password" && (
               <label className="field">
                 <span>Senha</span>
-                <input
-                  type="password"
-                  name="password"
-                  autoComplete="current-password"
-                  required
-                  minLength={8}
-                  maxLength={128}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                />
+                <div className="cc-password-wrap">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    autoComplete="current-password"
+                    required
+                    minLength={8}
+                    maxLength={128}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                  />
+                  <button
+                    type="button"
+                    className="cc-password-toggle"
+                    aria-label={showPassword ? "Ocultar senha" : "Visualizar senha"}
+                    aria-pressed={showPassword}
+                    onClick={() => setShowPassword((v) => !v)}
+                  >
+                    {showPassword ? (
+                      <EyeOff size={17} strokeWidth={1.75} aria-hidden="true" />
+                    ) : (
+                      <Eye size={17} strokeWidth={1.75} aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
               </label>
             )}
 

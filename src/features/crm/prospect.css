@@ -5,8 +5,12 @@
   border: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
-.pr-fields p, .pr-stats p { font-size: 13px; line-height: 1.5; margin: 6px 0 12px; color: var(--muted); }
-.pr-fields .field { margin-top: 10px; }
+.pr-fields {
+  padding: 12px 14px;
+  background: var(--cream);
+}
+.pr-fields p, .pr-stats p { font-size: 13px; line-height: 1.5; margin: 4px 0 10px; color: var(--muted); }
+.pr-fields .field { margin-top: 0; }
 .pr-form { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .pr-form > span, .pr-form > input { flex: 1 1 190px; min-width: 0; overflow-wrap: anywhere; }
 .pr-form input { border: 1px solid var(--line); border-radius: var(--radius-md); padding: 8px 10px; background: var(--ivory); color: var(--ink); }
